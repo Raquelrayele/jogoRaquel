@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caça ao Tesouro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom, #6ec6ff, #004d99);
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin: 20px 0;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(8, 100px);
+      grid-template-rows: repeat(5, 100px);
+      gap: 8px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      background-color: #0077b6;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .cell:hover {
+      transform: scale(1.05);
+      background-color: #0096c7;
+    }
+
+    .cell.revealed {
+      background-color: #90e0ef;
+      cursor: default;
+    }
+
+    .cell.treasure {
+      background-color: white;
+      font-size: 3rem;
+    }
+
+    #message {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    #timer {
+      margin-top: 10px;
+      font-size: 1.2rem;
+    }
+
+    #restart {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: gold;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+    }
+
+    #restart:hover {
+      background: orange;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏴‍☠️ Caça ao Tesouro 🪙</h1>
+  <p>Clique nos blocos para tentar encontrar o troféu escondido!</p>
+
+  <div id="grid"></div>
+  <p id="message"></p>
+  <p id="timer">⏳ Tempo restante: <span id="time">10</span>s</p>
+  <button id="restart">🔄 Jogar Novamente</button>
+
+  <script>
+    const rows = 5;
+    const cols = 8;
+    const grid = document.getElementById("grid");
+    const message = document.getElementById("message");
+    const restartBtn = document.getElementById("restart");
+    const timeEl = document.getElementById("time");
+
+    let gameOver = false;
+    let timeLeft = 10;
+
+    // Posição aleatória do troféu
+    const treasureRow = Math.floor(Math.random() * rows);
+    const treasureCol = Math.floor(Math.random() * cols);
+
+    // Criação do tabuleiro
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.row = r;
+        cell.dataset.col = c;
+
+        cell.addEventListener("click", function () {
+          if (cell.classList.contains("revealed") || gameOver) return;
+
+          cell.classList.add("revealed");
+
+          if (r == treasureRow && c == treasureCol) {
+            cell.classList.add("treasure");
+            cell.textContent = "🏆";
+            message.textContent = "🎉 Você encontrou o troféu!";
+            endGame();
+          } else {
+            // Dica de proximidade
+            let dist = Math.abs(r - treasureRow) + Math.abs(c - treasureCol);
+            if (dist <= 2) {
+              message.textContent = "🔥 Está muito perto!";
+            } else if (dist <= 4) {
+              message.textContent = "🌡️ Está ficando quente...";
+            } else {
+              message.textContent = "❄️ Muito longe!";
+            }
+          }
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // Timer de 10 segundos
+    const timer = setInterval(() => {
+      if (gameOver) return;
+
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        if (!gameOver) {
+          message.textContent = "⏳ Tempo esgotado! Você perdeu!";
+          endGame();
+        }
+      }
+    }, 1000);
+
+    // Função para encerrar jogo
+    function endGame() {
+      gameOver = true;
+      restartBtn.style.display = "inline-block";
+      clearInterval(timer);
+    }
+
+    // Botão reinicia o jogo
+    restartBtn.addEventListener("click", () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
